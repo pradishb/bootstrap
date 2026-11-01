@@ -48,7 +48,7 @@ Via winget:
 - Viber
 - LibreOffice
 - PostgreSQL 18
-- Heroku CLI
+- Bitwarden CLI
 
 Other sources:
 
