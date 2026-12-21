@@ -29,8 +29,6 @@ $apps = [ordered]@{
     'Cloudflare One Client' = 'Cloudflare.Warp'
     'Discord'               = 'Discord.Discord'
     'Google Drive'          = 'Google.GoogleDrive'
-    'KeePass'               = 'DominikReichl.KeePass'
-    'KeePassPasskey'        = '9NWNFHJPSPGZ'        # Microsoft Store; finish setup in the app
     'VS Code'               ='Microsoft.VisualStudioCode'
     'uv'                    = 'astral-sh.uv'
     'qBittorrent'           = 'qBittorrent.qBittorrent'
@@ -47,7 +45,6 @@ $apps = [ordered]@{
     'Tailscale'             = 'Tailscale.Tailscale'
     'Syncthing'             = 'Syncthing.Syncthing'
     '7-Zip'                 = '7zip.7zip'
-    'HomeBank'              = 'HomeBank.HomeBank'
     'Viber'                 = 'Rakuten.Viber'
     'LibreOffice'           = 'TheDocumentFoundation.LibreOffice'
     'PostgreSQL 18'         = 'PostgreSQL.PostgreSQL.18'
@@ -208,6 +205,34 @@ if (-not ($saltFiles | Where-Object { -not (Test-Path (Join-Path $localBin $_)) 
         $installed += 'Salt scripts'
     } catch {
         $failed += "Salt scripts ($($_.Exception.Message))"
+    }
+}
+
+# --- Supabase CLI (not in winget; latest Windows zip from GitHub -> ~/.local/bin) ---
+$localBin = Join-Path $env:USERPROFILE '.local\bin'
+if (Get-Command supabase -ErrorAction SilentlyContinue) {
+    Write-Host '[skip]    Supabase CLI already installed' -ForegroundColor DarkGray
+    $skipped += 'Supabase CLI'
+} else {
+    Write-Host '[install] Supabase CLI (GitHub release)...' -ForegroundColor Cyan
+    try {
+        $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'amd64' }
+        $release = Invoke-RestMethod 'https://api.github.com/repos/supabase/cli/releases/latest'
+        $asset = $release.assets | Where-Object { $_.name -match "^supabase_[\d.]+_windows_$arch\.zip$" } | Select-Object -First 1
+        $zip = Join-Path $env:TEMP $asset.name
+        $tmp = Join-Path $env:TEMP 'supabase-cli'
+        Invoke-WebRequest $asset.browser_download_url -OutFile $zip -UseBasicParsing
+        Expand-Archive $zip -DestinationPath $tmp -Force
+        New-Item -ItemType Directory -Force -Path $localBin | Out-Null
+        Copy-Item (Join-Path $tmp 'supabase.exe') $localBin -Force
+        Remove-Item $zip, $tmp -Recurse -ErrorAction SilentlyContinue
+        $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+        if (($userPath -split ';') -notcontains $localBin) {
+            [Environment]::SetEnvironmentVariable('Path', ($userPath.TrimEnd(';') + ";$localBin").TrimStart(';'), 'User')
+        }
+        $installed += 'Supabase CLI'
+    } catch {
+        $failed += "Supabase CLI ($($_.Exception.Message))"
     }
 }
 

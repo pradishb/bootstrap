@@ -26,8 +26,6 @@ Via winget:
 - Cloudflare One Client (WARP)
 - Discord
 - Google Drive
-- KeePass
-- [KeePassPasskey](https://keepasspasskey.github.io/) (Microsoft Store) — needs Windows 11 24H2+. After install, open it once, click **Install plugin**, restart KeePass, then enable it under Windows' advanced passkey options
 - VS Code
 - uv
 - qBittorrent
@@ -44,7 +42,6 @@ Via winget:
 - Tailscale
 - Syncthing
 - 7-Zip
-- HomeBank
 - Viber
 - LibreOffice
 - PostgreSQL 18
@@ -55,6 +52,7 @@ Other sources:
 - **Wrangler** — `npm install -g wrangler`
 - **mbl-xls-to-csv** — `uv tool install mbl-xls-to-csv`
 - **RustDesk** — latest x64 MSI from GitHub releases
+- **Supabase CLI** — latest Windows zip from [supabase/cli](https://github.com/supabase/cli/releases) (not in winget), `supabase.exe` copied to `~/.local/bin` (added to the user PATH)
 - **Redis** — latest x64 MSI from [tporadowski/redis](https://github.com/tporadowski/redis/releases) (Redis 5 for Windows). Runs as the `Redis` Windows service (auto-start, port 6379); install folder added to PATH, no firewall rule
 
 Scripts:
